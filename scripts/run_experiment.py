@@ -27,7 +27,7 @@ MODELS = {
     "minilm": "sentence-transformers/paraphrase-MiniLM-L3-v2",       # SetFit-MiniLM (15M)
 }
 
-
+    
 def parse_seeds(s: str) -> list[int]:
     if "-" in s:
         a, b = s.split("-")
@@ -47,6 +47,8 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--max-length", type=int, default=256)
+    ap.add_argument("--head-C", type=float, default=1.0, help="kebalikan regularisasi L2 head (kecil = kuat)")
+    ap.add_argument("--l2-normalize", action="store_true", help="normalisasi L2 embedding sebelum head")
     ap.add_argument("--amp", action="store_true", help="mixed precision fp16 (GPU)")
     ap.add_argument("--max-test", type=int, default=None, help="batasi ukuran test set (hanya untuk debug cepat)")
     ap.add_argument("--tag", default="baseline")
@@ -75,7 +77,8 @@ def main() -> None:
         encoder = HFSentenceEncoder(MODELS.get(args.model, args.model), max_length=args.max_length, amp=args.amp)
 
     cfg = SetFitConfig(R=args.R, pair_mode=args.pair_mode, batch_size=args.batch_size,
-                       epochs=args.epochs, lr=args.lr)
+                       epochs=args.epochs, lr=args.lr, head_C=args.head_C, l2_normalize=args.l2_normalize)
+
     clf = SetFitClassifier(encoder, cfg)
 
     for name in names:

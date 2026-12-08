@@ -30,7 +30,9 @@ class SetFitConfig:
     warmup_ratio: float = 0.1        # default sentence-transformers
     head_max_iter: int = 1000        # LogisticRegression
     seed: int = 0
-
+    head_C: float = 1.0        
+    l2_normalize: bool = False 
+               # LogisticRegression
     def to_dict(self) -> dict:
         return asdict(self)
 
@@ -92,11 +94,17 @@ class SetFitClassifier:
             "loss_last": float(np.mean(losses[-max(1, len(losses) // 10):])),
         }
 
-    # ---- Langkah 2: latih classification head (Logistic Regression) ----
-    def train_head(self, texts: list[str], labels: list[int]) -> None:
+    def _head_input(self, texts: list[str]) -> np.ndarray:
         emb = self.encoder.encode(texts)
-        self.head = LogisticRegression(max_iter=self.cfg.head_max_iter, random_state=self.cfg.seed)
-        self.head.fit(emb, labels)
+        if self.cfg.l2_normalize:
+            emb = emb / np.clip(np.linalg.norm(emb, axis=1, keepdims=True), 1e-12, None)
+        return emb
+
+    def train_head(self, texts: list[str], labels: list[int]) -> None:
+        self.head = LogisticRegression(
+            C=self.cfg.head_C, max_iter=self.cfg.head_max_iter, random_state=self.cfg.seed
+        )
+        self.head.fit(self._head_input(texts), labels)
 
     def fit(self, texts: list[str], labels: list[int]) -> "SetFitClassifier":
         self.reset()
@@ -107,4 +115,4 @@ class SetFitClassifier:
     # ---- Inference: x_pred = CH(ST(x)) ----
     def predict(self, texts: list[str]) -> np.ndarray:
         assert self.head is not None, "panggil fit() dulu"
-        return self.head.predict(self.encoder.encode(texts))
+        return self.head.predict(self._head_input(texts))
