@@ -1,3 +1,5 @@
+> **ARSIP (per 12 Des 2026).** Dokumen ini adalah bahan coaching 9 Des dan tidak lagi mencerminkan status. Checklist dan jadwal di bawah sudah lewat; baseline, E1–E3 sudah selesai. Status terkini: lihat `README.md` (Status Proyek, Hasil Reproduksi, Eksperimen Tambahan).
+
 # Bahan Coaching Clinic 2 — Rabu, 9 Des 2026
 Panduan: *Laporan kemajuan dan capaian sementara*. Kumpulan akhir: Senin 14 Des (repo tag v1.0, laporan PDF, slide). Presentasi: Rabu 16 Des (5 menit presentasi + 10 menit tanya jawab).
 

@@ -20,12 +20,12 @@ Repositori Tugas Besar Deep Learning untuk studi dan reproduksi metode **SetFit 
 
 ## Status Proyek
 
-- [ ] Pipeline dua tahap SetFit berjalan di dataset CR ($N = 8$)
-- [ ] Reproduksi 10 split acak di CR ($N = 8$)
-- [ ] Reproduksi 6 dataset uji untuk $N = 8$ dan $N = 64$
-- [ ] Eksperimen tambahan (1–3)
-- [ ] `PAPER_TO_CODE.md` lengkap
-- [ ] Laporan IEEE dan slide
+- [x] Pipeline dua tahap SetFit berjalan di dataset CR ($N = 8$)
+- [x] Reproduksi 10 split acak di CR ($N = 8$)
+- [x] Reproduksi 6 dataset uji untuk $N = 8$ dan $N = 64$ (11 dari 12 sel ≥ 95% angka paper; SST-5 $N = 8$ = 93,5%, "Mendekati")
+- [x] Eksperimen tambahan (E1 sampai E3, lihat bagian *Eksperimen Tambahan*)
+- [x] `PAPER_TO_CODE.md` (diperbarui 12 Des 2026)
+- [ ] Laporan IEEE dan slide (perlu memasukkan hasil E3)
 - [ ] Video penjelasan (YouTube)
 - [ ] Tag `v1.0`
 
@@ -62,7 +62,7 @@ Pemetaan detail dari bagian paper ke bagian kode ada di [`PAPER_TO_CODE.md`](PAP
 | Backbone | `paraphrase-mpnet-base-v2` (SetFit-MPNet) | Tabel 1, hlm. 4 |
 | Pasangan per kelas ($R$) | 20 positif dan 20 negatif | Section 3.1, hlm. 3 |
 | Loss | Cosine-similarity loss | Section 4.4, hlm. 4–5 |
-| Learning rate | $10^{-3}$ | Section 4.4, hlm. 5 |
+| Learning rate | $10^{-3}$ di paper; **kami memakai $2 \times 10^{-5}$** (default kode resmi, lihat `PAPER_TO_CODE.md` §2 butir 2) | Section 4.4, hlm. 5 |
 | Batch size | 16 | Section 4.4, hlm. 5 |
 | Max sequence length | 256 token | Section 4.4, hlm. 5 |
 | Epoch (tahap 1) | 1 | Section 4.4, hlm. 5 |
@@ -119,35 +119,52 @@ Capaian dihitung sebagai **hasil ÷ angka paper**. Capaian ≥ 95% berarti terca
 
 ## Hasil Reproduksi
 
-> Diisi setelah eksperimen selesai: rata-rata (±std) dari 10 split acak, skala 0–100.
+Rata-rata (±std) dari 10 split acak (seed 0–9), skala 0–100, GPU T4 di Colab. Data mentah per split: `results/baseline.jsonl`; ringkasan: `results/baseline_summary.md` (dihasilkan `scripts/aggregate_results.py`).
 
 ### Hasil Kami
 
 | Skenario | SST-5 (Acc) | AmazonCF (MCC) | CR (Acc) | Emotion (Acc) | EnronSpam (Acc) | AGNews (Acc) | Rata-rata (tanpa AGNews) |
 | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **$N = 8$ per kelas** | – | – | – | – | – | – | – |
-| **$N = 64$ per kelas** | – | – | – | – | – | – | – |
+| **$N = 8$ per kelas** | 40.8 (±2.8) | 53.1 (±10.1) | 88.3 (±2.9) | 50.0 (±6.3) | 88.1 (±5.0) | 82.7 (±1.6) | **64.1** |
+| **$N = 64$ per kelas** | 52.9 (±0.8) | 62.6 (±4.1) | 90.7 (±1.0) | 76.5 (±1.6) | 96.7 (±1.0) | 87.9 (±0.6) | **75.9** |
 
 ### Capaian terhadap Angka Paper
 
+Capaian = hasil ÷ angka paper. Tercapai ≥ 95%; Mendekati 90% sampai < 95%.
+
 | Skenario | SST-5 | AmazonCF | CR | Emotion | EnronSpam | AGNews | Rata-rata (tanpa AGNews) |
 | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **$N = 8$ per kelas** | – | – | – | – | – | – | – |
-| **$N = 64$ per kelas** | – | – | – | – | – | – | – |
+| **$N = 8$ per kelas** | 93.5% (Mendekati) | 131.9% | 99.8% | 102.5% | 97.8% | 99.7% | 102.8% |
+| **$N = 64$ per kelas** | 101.9% | 101.1% | 100.4% | 100.4% | 100.6% | 99.9% | 100.8% |
+
+Ringkasan: 11 dari 12 sel Tercapai, rata-rata tanpa AGNews di atas paper pada kedua skenario. Satu sel di bawah ambang adalah SST-5 $N = 8$.
 
 ### Analisis Selisih
 
-`<Diisi setelah hasil keluar: jelaskan selisih terhadap paper beserta buktinya, misalnya perbedaan versi library, seed, pembagian data, atau detail implementasi.>`
+1. **SST-5 $N = 8$ (40,8 vs 43,6; 93,5%).** Penyebab terkuat adalah variansi split, bukan hyperparameter:
+   * R = 40 (40,8 ± 3,3) dan lr = 1e-5 (40,5 ± 2,4) tidak memperbaiki hasil (`results/sst5_R40.jsonl`, `sst5_lr1e5.jsonl`).
+   * Dengan 30 split (seed 0–29), rata-rata naik menjadi **41,9 ± 3,2 (96,0%)**, di atas ambang 41,42. Seed 0–9 rata-rata 40,8 sedangkan seed 10–29 ≈ 42,4 (`results/sst5_30split.jsonl`).
+   * Kehati-hatian: galat baku rata-rata 30 split ≈ 0,6, jadi margin terhadap ambang tipis. Hasil utama tetap mengikuti protokol paper (10 split, 93,5%). Eksperimen 30 split dijalankan setelah hasil 10 split di bawah ambang, dan kami laporkan apa adanya.
+2. **Amazon Counterfactual $N = 8$ jauh di atas paper (53,1 vs 40,3).** Std kami 10,1 dan std paper 11,8, jadi selisih sekitar satu std. Dugaan (belum diuji): split acak berbeda dan MCC sangat sensitif pada kelas minoritas. Kami tidak mengklaim modelnya lebih baik dari paper.
+3. **Split tidak identik dengan paper.** Paper tidak merilis indeks 10 split-nya; kami memakai seed 0–9 dengan implementasi sendiri (tanpa pustaka `setfit`), sehingga selisih kecil wajar.
+4. **Ketidakcocokan paper vs kode resmi.** Jumlah pasangan (`per_class` vs `per_sample`) dan learning rate (1e-3 vs 2e-5) dibahas di `PAPER_TO_CODE.md` §2. Baseline kami mengikuti kode resmi (`per_sample`, 2e-5). **Keterbatasan: varian `per_class` dan `lr = 1e-3` belum dijalankan**, jadi dampaknya belum diukur. Ini dicatat sebagai gap, bukan disimpulkan.
 
 ---
 
 ## Eksperimen Tambahan
 
-| No | Eksperimen | Hipotesis | Hasil |
-| :-: | :--- | :--- | :--- |
-| 1 | `<diisi>` | `<diisi>` | – |
-| 2 | `<diisi>` | `<diisi>` | – |
-| 3 | `<diisi>` | `<diisi>` | – |
+Semua pada $N = 8$, 10 split, dibandingkan dengan baseline (SST-5 40,8 ± 2,8; CR 88,3 ± 2,9; Emotion 50,0 ± 6,3).
+
+| No | Eksperimen | Hipotesis | Hasil | Data mentah |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | **Hyperparameter body (SST-5)**: R = 40 dan lr = 1e-5 | Pasangan lebih banyak atau lr lebih kecil menstabilkan fine-tuning dan menutup selisih SST-5 | **Ditolak.** R = 40: 40,8 ± 3,3; lr = 1e-5: 40,5 ± 2,4. Tidak ada perbaikan; R = 40 sekitar 3.800 s per split di T4 | `sst5_R40.jsonl`, `sst5_lr1e5.jsonl` |
+| 2 | **Backbone RoBERTa** (`all-roberta-large-v1`, 355M; SST-5, CR, Emotion) | Backbone lebih besar memberi representasi lebih baik | **Ditolak.** Lebih buruk di ketiganya: SST-5 38,3 ± 3,5; CR 80,8 ± 6,3; Emotion 45,2 ± 4,3, dan sekitar 2,4× lebih lambat | `e_roberta.jsonl` |
+| 3 | **Regularisasi head LR**: `C` = 0,1 dan 10 (default 1,0) | Head Logistic Regression overfit pada 16–48 embedding, jadi `C` kecil membantu | **Ditolak.** SST-5: 40,8 ± 2,7 (C=0,1) dan 40,6 ± 2,9 (C=10); CR: 88,3 ± 2,9 untuk keduanya; Emotion: 50,0 ± 6,2 dan 49,9 ± 6,3. Praktis sama dengan baseline, hasil tidak sensitif terhadap `C` | `e_head_C0.1.jsonl`, `e_head_C10.jsonl` |
+| + | **Analisis 30 split (SST-5)** | Selisih terhadap paper berasal dari variansi split | **Didukung sebagian.** 41,9 ± 3,2 (96,0%), lihat Analisis Selisih | `sst5_30split.jsonl` |
+
+Tafsiran E2: keunggulan RoBERTa di paper berasal dari benchmark RAFT (tugas dan jumlah data berbeda), jadi hasil ini tidak membantahnya. Penyebab di konfigurasi kami belum diketahui (kandidat: tanpa normalisasi embedding, overfit pada 16 sampel, jenis pretraining).
+
+Notebook: `notebooks/02_sst5_experiments.ipynb` (E1, 30 split), `03_roberta_backbone.ipynb` (E2), `05_head_regularization.ipynb` (E3).
 
 ---
 
@@ -158,18 +175,24 @@ Capaian dihitung sebagai **hasil ÷ angka paper**. Capaian ≥ 95% berarti terca
 ├── README.md
 ├── PAPER_TO_CODE.md        # peta bagian paper → bagian kode
 ├── requirements.txt
-├── notebooks/              # notebook eksplorasi dan eksperimen
-├── src/
+├── docs/                   # catatan progres (arsip coaching clinic)
+├── notebooks/              # pembungkus tipis untuk Colab/Kaggle (tanpa logika baru)
+├── src/setfit_repro/
 │   ├── data.py             # pemuatan dataset dan sampling few-shot
 │   ├── pairs.py            # pembuatan pasangan kalimat positif/negatif
-│   ├── train.py            # fine-tuning Sentence Transformer + Logistic Regression
-│   ├── evaluate.py         # metrik (Accuracy, MCC)
-│   └── run_experiment.py   # menjalankan eksperimen dari command line
-├── results/                # tabel dan log hasil eksperimen
-└── report/                 # laporan IEEE (PDF) dan slide
+│   ├── encoder.py          # Sentence Transformer (Transformer + mean pooling)
+│   ├── trainer.py          # fine-tuning kontrastif + head Logistic Regression
+│   ├── metrics.py          # metrik (Accuracy, MCC)
+│   ├── targets.py          # angka target Tabel 2 dan ambang 95%/90%
+│   └── debug_encoder.py    # encoder hashing untuk tes tanpa internet/GPU
+├── scripts/
+│   ├── run_experiment.py   # menjalankan eksperimen dari command line
+│   └── aggregate_results.py# rekap .jsonl -> tabel mean±std vs paper
+├── tests/test_core.py      # tes unit logika inti
+└── results/                # data mentah per split (.jsonl) dan ringkasan
 ```
 
-> Sesuaikan struktur ini dengan isi repositori yang sebenarnya.
+Laporan IEEE dan slide dikumpulkan terpisah (PDF); tautan di bagian *Tautan*.
 
 ---
 
@@ -179,19 +202,29 @@ Komputasi dilakukan di Google Colab / Kaggle dengan GPU.
 
 ```bash
 # 1. Clone repositori
-git clone https://github.com/<USERNAME>/<NAMA-REPO>.git
-cd <NAMA-REPO>
+git clone https://github.com/fathfarid144-cmd/TUBES-DL.git
+cd TUBES-DL
 
-# 2. Pasang dependensi
+# 2. Pasang dependensi dan jalankan tes
 pip install -r requirements.txt
+python -m pytest -q tests
 
 # 3. Jalankan satu eksperimen (contoh: CR, 8 sampel per kelas, 10 split)
-python src/run_experiment.py --dataset cr --n_shot 8 --n_splits 10
+python scripts/run_experiment.py --datasets cr --n-shots 8 --seeds 0-9 --amp --tag baseline
+
+# 4. Rekap hasil vs angka paper
+python scripts/aggregate_results.py results/baseline.jsonl --out results/baseline_summary.md
 ```
 
-Hasil disimpan di folder `results/`.
+Hasil disimpan di `results/<tag>.jsonl` (satu baris = satu seed) dan bisa dilanjutkan jika sesi terputus. Opsi lain: `--datasets all`, `--n-shots 8 64`, `--model mpnet|roberta|minilm`, `--R`, `--pair-mode per_sample|per_class`, `--lr`, `--head-C`, `--l2-normalize`.
 
-> Perintah dan argumen di atas harus disesuaikan dengan skrip yang sebenarnya, lalu diuji dari hasil clone yang bersih.
+Eksperimen E3 (regularisasi head), contoh:
+
+```bash
+python scripts/run_experiment.py --datasets sst5 emotion cr --n-shots 8 --seeds 0-9 --amp --head-C 0.1 --tag e_head_C0.1
+```
+
+> Catatan: notebook berisi pembungkus yang memanggil skrip di atas; semua logika ada di `src/setfit_repro/`. Perintah di atas belum diuji ulang dari clone bersih pada sesi ini.
 
 ---
 
