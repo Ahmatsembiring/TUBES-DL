@@ -1,0 +1,2 @@
+Dataset,Model,Accuracy,Precision Macro,Recall Macro,F1 Macro,Precision Weighted,Recall Weighted,F1 Weighted,Training Time (Minutes)
+SetFit/sst5,sentence-transformers/all-mpnet-base-v2,0.5660633484162896,0.5640694048765843,0.5541338249342911,0.5580463443385755,0.5710165426156223,0.5660633484162896,0.5676738247811863,87.84792108933131

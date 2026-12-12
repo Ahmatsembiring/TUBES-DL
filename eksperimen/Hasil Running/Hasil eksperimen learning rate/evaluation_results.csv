@@ -1,0 +1,2 @@
+Experiment,Dataset,Body BS,Body LR,Num Iterations,Sampling,Model,Accuracy,Precision Macro,Recall Macro,F1 Macro,Precision Weighted,Recall Weighted,F1 Weighted,Training Time (Minutes)
+Exp 2 - BODY_LEARNING_RATE = 1e-5,SetFit/sst5,16,1e-05,20,oversampling,sentence-transformers/all-mpnet-base-v2,0.5529411764705883,0.5550566437729308,0.5409878638679417,0.5460874267448929,0.5603603189558014,0.5529411764705883,0.5550044641825752,84.14097785949707

@@ -1,0 +1,2 @@
+Experiment,Dataset,Body BS,Body LR,Num Iterations,Sampling,Model,Accuracy,Precision Macro,Recall Macro,F1 Macro,Precision Weighted,Recall Weighted,F1 Weighted,Training Time (Minutes)
+Exp 1 - NUM_ITERATIONS = 5,SetFit/sst5,16,2e-05,5,oversampling,sentence-transformers/all-mpnet-base-v2,0.5633484162895928,0.5781514531030025,0.5425617250898667,0.5508467998322855,0.5813136206024768,0.5633484162895928,0.5643123145643573,22.245233404636384
