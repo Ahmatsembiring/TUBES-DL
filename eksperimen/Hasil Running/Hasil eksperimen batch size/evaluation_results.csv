@@ -1,0 +1,2 @@
+Experiment,Dataset,Body BS,Body LR,Num Iterations,Sampling,Model,Accuracy,Precision Macro,Recall Macro,F1 Macro,Precision Weighted,Recall Weighted,F1 Weighted,Training Time (Minutes)
+Exp 3 - BATCH_SIZE = 32,SetFit/sst5,32,2e-05,20,oversampling,sentence-transformers/all-mpnet-base-v2,0.5692307692307692,0.5655058790775378,0.5560117782635141,0.5596618278607685,0.5724436726361564,0.5692307692307692,0.5699160980399688,105.49942196210226
