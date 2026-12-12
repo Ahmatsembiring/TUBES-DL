@@ -1,6 +1,6 @@
 # Eksperimen Hyperparameter SetFit + MPNet (SST-5 Full Dataset)
 
-Folder ini berisi baseline serta serangkaian eksperimen tuning hyperparameter berbasis **SetFit** (`sentence-transformers/all-mpnet-base-v2`) pada dataset **SST-5** skala penuh (`8.544` train, `1.101` validation, `2.210` test). Setiap eksperimen mengubah **satu hyperparameter spesifik** dari baseline untuk mengukur pengaruhnya terhadap performa klasifikasi dan efisiensi waktu pelatihan.
+Folder [eksperimen/](eksperimen/) berisi baseline serta serangkaian eksperimen tuning hyperparameter berbasis **SetFit** (`sentence-transformers/all-mpnet-base-v2`) pada dataset **SST-5** skala penuh (`8.544` train, `1.101` validation, `2.210` test). Setiap eksperimen mengubah **satu hyperparameter spesifik** dari baseline untuk mengukur pengaruhnya terhadap performa klasifikasi dan efisiensi waktu pelatihan.
 
 ---
 
@@ -8,7 +8,6 @@ Folder ini berisi baseline serta serangkaian eksperimen tuning hyperparameter be
 
 ```text
 eksperimen/
-├── README.md
 ├── setfit-sst5 (1).ipynb                 # Baseline (iter=20, lr=2e-5, bs=16, oversampling)
 ├── exp1_num_iterations_5.ipynb           # Exp 1: NUM_ITERATIONS = 5
 ├── exp2_body_lr_1e5.ipynb                # Exp 2: BODY_LEARNING_RATE = 1e-5
