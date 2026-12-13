@@ -29,8 +29,6 @@ Sel 1 memakai `pip install -U` tanpa mengunci versi. Catat versi paket dan GPU s
 
 ## Hasil pada 2.210 contoh uji
 
-[Analisis eksperimen 1–3](ANALISIS_EKSPERIMEN.md) membahas perubahan prediksi tiap kelas, kemungkinan penyebabnya, dan perbandingan dengan paper SetFit.
-
 | Konfigurasi | Prediksi benar | Akurasi | Presisi makro | Recall makro | F1 makro | F1 tertimbang | Menit pelatihan |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Baseline | 1.251 | 56,61% | 0,5641 | 0,5541 | 0,5580 | 0,5677 | 87,85 |
