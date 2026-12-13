@@ -1,49 +1,48 @@
-# Eksperimen Hyperparameter SetFit + MPNet (SST-5 Full Dataset)
+# Klasifikasi sentimen SST-5 dengan SetFit dan MPNet
 
-Folder [eksperimen/](eksperimen/) berisi baseline serta serangkaian eksperimen tuning hyperparameter berbasis **SetFit** (`sentence-transformers/all-mpnet-base-v2`) pada dataset **SST-5** skala penuh (`8.544` train, `1.101` validation, `2.210` test). Setiap eksperimen mengubah **satu hyperparameter spesifik** dari baseline untuk mengukur pengaruhnya terhadap performa klasifikasi dan efisiensi waktu pelatihan.
+Proyek ini menguji pengaruh jumlah iterasi pembentukan pasangan, *learning rate* encoder, dan ukuran batch terhadap akurasi serta waktu pelatihan. Tim menggunakan library SetFit dengan `sentence-transformers/all-mpnet-base-v2` pada seluruh data latih [SST-5](https://huggingface.co/datasets/SetFit/sst5).
 
----
+**Akurasi tertinggi** diperoleh dengan batch 32 (56,92%). **Pelatihan tercepat** menggunakan 5 iterasi (22,25 menit) dengan akurasi 56,33%.
 
-## Struktur Folder
+[Ikuti pemetaan paper ke sel notebook](PAPER_TO_CODE.md) untuk melihat cara kerja model dan perbedaan dengan protokol *few-shot* pada paper. Dokumentasi ini membahas empat notebook di [eksperimen](eksperimen/). Direktori `folder_lama/` berisi arsip implementasi sebelumnya.
 
-```text
-eksperimen/
-├── setfit-sst5 (1).ipynb                 # Baseline (iter=20, lr=2e-5, bs=16, oversampling)
-├── exp1_num_iterations_5.ipynb           # Exp 1: NUM_ITERATIONS = 5
-├── exp2_body_lr_1e5.ipynb                # Exp 2: BODY_LEARNING_RATE = 1e-5
-├── exp3_batch_size_32.ipynb              # Exp 3: BODY_BATCH_SIZE & HEAD_BATCH_SIZE = 32
-└── Hasil Running/
-    ├── Hasil Baseline/                   # CSV evaluasi, report, confusion matrix, test predictions
-    ├── Hasil eksperimen iteration/       # CSV hasil Exp 1 (NUM_ITERATIONS = 5)
-    ├── Hasil eksperimen learning rate/   # CSV hasil Exp 2 (BODY_LEARNING_RATE = 1e-5)
-    └── Hasil eksperimen batch size/      # CSV hasil Exp 3 (BATCH_SIZE = 32)
-```
+## Data dan rancangan eksperimen
 
----
+SST-5 membagi ulasan film menjadi lima kelas sentimen, dari sangat negatif sampai sangat positif. Tim menggunakan 8.544 contoh latih, 1.101 contoh validasi, dan 2.210 contoh uji. Setiap notebook memulai pelatihan dari model pralatih yang sama dengan seed 42, satu epoch encoder, dan panjang maksimum 256 token.
 
-## Daftar Konfigurasi Eksperimen
+| Notebook | Iterasi pasangan | Learning rate encoder | Batch encoder / head | Hasil |
+|---|---:|---:|---:|---|
+| [Baseline](eksperimen/setfit-sst5%20%281%29.ipynb) | 20 | 2e-5 | 16 / 16 | [CSV](eksperimen/Hasil%20Running/Hasil%20Baseline/) |
+| [Exp 1](eksperimen/exp1_num_iterations_5.ipynb) | **5** | 2e-5 | 16 / 16 | [CSV](eksperimen/Hasil%20Running/Hasil%20eksperimen%20iteration/) |
+| [Exp 2](eksperimen/exp2_body_lr_1e5.ipynb) | 20 | **1e-5** | 16 / 16 | [CSV](eksperimen/Hasil%20Running/Hasil%20eksperimen%20learning%20rate/) |
+| [Exp 3](eksperimen/exp3_batch_size_32.ipynb) | 20 | 2e-5 | **32 / 32** | [CSV](eksperimen/Hasil%20Running/Hasil%20eksperimen%20batch%20size/) |
 
-| Notebook | Parameter Diubah | Baseline | Nilai Baru | Status |
-|---|---|---:|---:|---|
-| `setfit-sst5 (1).ipynb` | *(Baseline)* | `iter=20`, `lr=2e-5`, `bs=16` | - | Selesai |
-| `exp1_num_iterations_5.ipynb` | `NUM_ITERATIONS` | `20` | `5` | Selesai |
-| `exp2_body_lr_1e5.ipynb` | `BODY_LEARNING_RATE` | `2e-5` | `1e-5` | Selesai |
-| `exp3_batch_size_32.ipynb` | `BODY_BATCH_SIZE` & `HEAD_BATCH_SIZE` | `16` | `32` | Selesai |
+## Cara menjalankan di Kaggle
 
----
+1. Unduh notebook dari tabel, lalu impor ke Kaggle Notebooks. Aktifkan internet untuk mengunduh paket, model, dan dataset. Pilih GPU untuk mempercepat pelatihan.
+2. Jalankan sel 1 untuk memasang dependensi. Notebook mengasumsikan PyTorch tersedia. Jika paket pendukung belum tersedia, jalankan `%pip install numpy pandas scikit-learn matplotlib seaborn` di sel tambahan.
+3. Jalankan sel 2–8 secara berurutan. Periksa nama model, parameter, dan `OUTPUT_DIR` di sel 3. Di luar Kaggle, ubah direktori ini ke lokasi yang dapat ditulis.
+4. Jalankan sel 9 untuk melatih model, sel 10–14 untuk mengevaluasi dan menulis CSV, lalu sel 15 untuk menyimpan model ke `OUTPUT_DIR/saved_model/`.
+5. Unduh hasil dari `/kaggle/working/` sebelum sesi berakhir. Ulangi dari awal untuk setiap notebook. Eksperimen tidak memerlukan model hasil baseline.
 
-## Hasil Evaluasi (Data Test SST-5, n = 2.210)
+Sel 1 memakai `pip install -U` tanpa mengunci versi. Catat versi paket dan GPU saat mengulang eksperimen karena hasil dan durasi dapat berubah.
 
-> Semua angka diambil langsung dari file `evaluation_results.csv` di dalam folder `Hasil Running/`.
+## Hasil pada 2.210 contoh uji
 
-| Eksperimen | Accuracy | Precision Macro | Recall Macro | F1 Macro | F1 Weighted | Waktu Training (Menit) |
-|---|---:|---:|---:|---:|---:|---:|
-| **Baseline** (`iter=20`, `lr=2e-5`, `bs=16`) | 0.5661 (56.61%) | 0.5641 | 0.5541 | 0.5580 | 0.5677 | 87.85 |
-| **Exp 1** (`NUM_ITERATIONS = 5`) | 0.5633 (56.33%) | **0.5782** | 0.5426 | 0.5508 | 0.5643 | **22.25** (~4.0x lebih cepat) |
-| **Exp 2** (`BODY_LEARNING_RATE = 1e-5`) | 0.5529 (55.29%) | 0.5551 | 0.5410 | 0.5461 | 0.5550 | 84.14 |
-| **Exp 3** (`BATCH_SIZE = 32`) | **0.5692** (56.92%) | 0.5655 | **0.5560** | **0.5597** | **0.5699** | 105.50 |
+[Analisis eksperimen 1–3](ANALISIS_EKSPERIMEN.md) membahas perubahan prediksi tiap kelas, kemungkinan penyebabnya, dan perbandingan dengan paper SetFit.
 
----
+| Konfigurasi | Prediksi benar | Akurasi | Presisi makro | Recall makro | F1 makro | F1 tertimbang | Menit pelatihan |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline | 1.251 | 56,61% | 0,5641 | 0,5541 | 0,5580 | 0,5677 | 87,85 |
+| Exp 1 | 1.245 | 56,33% | **0,5782** | 0,5426 | 0,5508 | 0,5643 | **22,25** |
+| Exp 2 | 1.222 | 55,29% | 0,5551 | 0,5410 | 0,5461 | 0,5550 | 84,14 |
+| Exp 3 | **1.258** | **56,92%** | 0,5655 | **0,5560** | **0,5597** | **0,5699** | 105,50 |
+
+- **Exp 1** menghemat 74,7% waktu pelatihan dengan enam prediksi benar lebih sedikit daripada baseline.
+- **Exp 2** menghasilkan 29 prediksi benar lebih sedikit daripada baseline pada satu epoch. Pengujian ini belum menjelaskan penyebab penurunan.
+- **Exp 3** menambah tujuh prediksi benar dengan tambahan waktu pelatihan 17,65 menit.
+
+Untuk memeriksa akurasi, hitung baris dengan `true_label_id` sama dengan `predicted_label_id` di `test_predictions.csv`, lalu bagi dengan jumlah baris data. Bandingkan hasilnya dengan kolom `Accuracy` di `evaluation_results.csv`. Gunakan `classification_report.csv` untuk metrik per kelas dan `confusion_matrix.csv` untuk memeriksa pasangan kelas yang sering tertukar.
 
 ## Perbandingan F1-Score per Kelas
 
@@ -59,34 +58,25 @@ eksperimen/
 
 ## Perbandingan dengan Paper SetFit (Tunstall et al., 2022)
 
-Referensi: *Efficient Few-Shot Learning Without Prompts* (arXiv:2209.11055), Tabel 2 (dataset SST-5, metrik Accuracy).
+[Tunstall et al. (2022), Tabel 2](https://arxiv.org/pdf/2209.11055#page=6) melaporkan tiga hasil yang relevan untuk SST-5. Semua menggunakan metrik akurasi.
 
-| Sumber / Metode | Backbone | Data Latih | Accuracy SST-5 |
-|---|---|---|---:|
-| Paper — SetFit (Few-Shot `N = 8`) | `paraphrase-mpnet-base-v2` (110M) | 40 sampel | 43.60% |
-| Paper — SetFit (Few-Shot `N = 64`) | `paraphrase-mpnet-base-v2` (110M) | 320 sampel | 51.90% |
-| **Baseline** (`setfit-sst5 (1).ipynb`) | `all-mpnet-base-v2` (110M) | Full (8.544 sampel) | **56.61%** |
-| **Exp 1** (`NUM_ITERATIONS = 5`) | `all-mpnet-base-v2` (110M) | Full (8.544 sampel) | **56.33%** |
-| **Exp 2** (`BODY_LEARNING_RATE = 1e-5`) | `all-mpnet-base-v2` (110M) | Full (8.544 sampel) | **55.29%** |
-| **Exp 3** (`BATCH_SIZE = 32`) | `all-mpnet-base-v2` (110M) | Full (8.544 sampel) | **56.92%** |
-| Paper — Upper Bound (Full Fine-Tuning) | `RoBERTa-large` (355M) | Full (8.544 sampel) | 59.80% |
+| Metode dalam paper | Backbone | Data latih | Akurasi |
+|---|---|---:|---:|
+| SetFit-MPNet, 8 contoh per kelas | `paraphrase-mpnet-base-v2` | 40 | 43,60% ± 3,0 poin |
+| SetFit-MPNet, 64 contoh per kelas | `paraphrase-mpnet-base-v2` | 320 | 51,90% ± 0,6 poin |
+| FINETUNE | — | Seluruh data | 59,80% |
 
----
+Tim menggunakan SetFit dengan `all-mpnet-base-v2`, 8.544 contoh latih, dan 2.210 contoh uji. Selisih berikut dihitung dari akurasi tim dikurangi akurasi paper dalam **poin persentase**. Angka positif berarti akurasi tim lebih tinggi.
 
-## Ringkasan Analisis
+| Konfigurasi tim | Akurasi | vs SetFit 8/kelas | vs SetFit 64/kelas | vs FINETUNE penuh | Rasio terhadap 59,80% |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 56,61% | +13,01 | +4,71 | −3,19 | 94,66% |
+| Exp 1 · 5 iterasi | 56,33% | +12,73 | +4,43 | −3,47 | 94,21% |
+| Exp 2 · learning rate 1e-5 | 55,29% | +11,69 | +3,39 | −4,51 | 92,47% |
+| **Exp 3 · batch size 32** | **56,92%** | **+13,32** | **+5,02** | **−2,88** | **95,19%** |
 
-1. **Trade-off Efisiensi vs Akurasi pada Exp 1 (`NUM_ITERATIONS = 5`):**  
-   Menurunkan `NUM_ITERATIONS` dari `20` menjadi `5` memangkas waktu pelatihan sebesar **74,7%** (dari **87,85 menit** menjadi **22,25 menit** di GPU Tesla T4), dengan penurunan Accuracy yang sangat kecil (**-0,27%**, dari `56.61%` ke `56.33%`). Bahkan **Precision Macro naik +1,41%** dan F1 kelas tersulit (`neutral`) meningkat signifikan dari **`0.4150` menjadi `0.4553` (+4,02%)**, meski recall pada kelas ekstrem (`very positive` & `very negative`) menurun.
-2. **Penurunan Performa pada Exp 2 (`BODY_LEARNING_RATE = 1e-5`):**  
-   Menurunkan learning rate body dari `2e-5` ke `1e-5` (pada `BODY_EPOCHS = 1`) menurunkan performa secara konsisten di seluruh 5 kelas (**Accuracy turun -1,31%** menjadi `55.29%`, **F1 Macro turun -1,20%** menjadi `0.5461`) tanpa penghematan waktu yang berarti (`84,14 menit`). Hal ini mengindikasikan model mengalami *under-convergence* dengan learning rate terlalu kecil dalam 1 epoch.
-3. **Performa Tertinggi pada Exp 3 (`BATCH_SIZE = 32`):**  
-   Menaikkan `BODY_BATCH_SIZE` dan `HEAD_BATCH_SIZE` dari `16` ke `32` menghasilkan performa tertinggi di antara seluruh konfigurasi (**Accuracy `56.92%`**, **Recall Macro `0.5560`**, **F1 Macro `0.5597`**, dan **F1 Weighted `0.5699`**), dengan peningkatan F1 dibanding baseline terutama pada kelas `negative` (`0.5954` → `0.6029`) dan `neutral` (`0.4150` → `0.4337`). Namun, waktu pelatihan meningkat menjadi **105,50 menit** (lebih lama ~20,1% dibanding baseline `87,85 menit`).
-4. **Posisi terhadap Paper:**  
-   Dengan model `all-mpnet-base-v2` (110M parameter, ~3x lebih kecil dari `RoBERTa-large`), pendekatan SetFit pada full dataset SST-5 mampu mencapai **~92–95% dari batas atas (*upper bound*) RoBERTa-large di paper (`59.80%`)**, dengan capaian tertinggi **95,18%** pada Exp 3 (`56.92%`).
+Rasio dihitung dari akurasi tanpa pembulatan di [CSV hasil evaluasi](eksperimen/Hasil%20Running/) dibagi 59,80%, lalu dikalikan 100.
 
----
+**Interpretasi.** Exp 3 mengklasifikasikan 1.258 dari 2.210 contoh uji dengan benar, tujuh lebih banyak daripada baseline. Selisihnya 0,32 poin persentase. Pengujian dengan satu seed belum cukup untuk memastikan bahwa kenaikan ini konsisten.
 
-## Cara Menjalankan Notebook
-1. Upload file `.ipynb` ke **Kaggle** (aktifkan **GPU T4 x2**, **Internet ON**, dan **Persistence: Files only**).
-2. Jalankan **Run All**.
-3. Setelah Cell 15 selesai, unduh 4 file CSV (`evaluation_results.csv`, `classification_report.csv`, `test_predictions.csv`, `confusion_matrix.csv`) dari panel **Output** (`/kaggle/working/...`).
+**Batas perbandingan.** Tim memakai sekitar 26,7 kali jumlah contoh latih SetFit 64 per kelas dan backbone yang berbeda. Paper melaporkan rata-rata dan simpangan baku dari 10 split. Selisih 5,02 poin tidak dapat dikaitkan dengan perubahan batch size saja. Baris FINETUNE memakai data penuh dengan metode berbeda. Tabel 2 tidak melaporkan hasil SetFit-MPNet dengan data penuh, sehingga rasio 95,19% hanya memberi konteks dan belum membuktikan pencapaian ambang reproduksi SetFit.
